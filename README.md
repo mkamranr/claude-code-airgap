@@ -25,8 +25,9 @@ No internet, no sign-in, no cloud. Windows, Linux and macOS.
 This fork of [`anthropics/claude-code`](https://github.com/anthropics/claude-code) adds
 [`airgap-vllm/`](airgap-vllm/): a small Go bridge that lets the official, unmodified
 Claude Code binary talk to a self-hosted [vLLM](https://github.com/vllm-project/vllm)
-server. It ships as a verified, self-contained package that installs on a machine
-with no network at all.
+server. Use it from the terminal on Windows, Linux and macOS, or from a desktop app
+on Windows. Each platform gets a checksum-verified, self-contained package that
+installs on a machine with no network at all.
 
 ## Features
 
