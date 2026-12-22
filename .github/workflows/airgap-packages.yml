@@ -53,7 +53,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -70,6 +70,27 @@ jobs:
         run: |
           unformatted="$(gofmt -l .)"
           if [ -n "$unformatted" ]; then echo "gofmt needed:"; echo "$unformatted"; exit 1; fi
+      - run: go vet ./...
+      - run: go test ./...
+
+  # macOS jobs are kept off the publish path. GitHub's hosted macOS runners
+  # regularly run out of capacity, leaving jobs that are never picked up and
+  # are cancelled after 15 minutes, which blocked every release that depended
+  # on them. They still run, and their result is shown on the run and linked
+  # from the release notes, but a release no longer waits on them.
+  test-macos:
+    name: Test (macos-latest, non-blocking)
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: airgap-vllm
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: airgap-vllm/go.mod
+          cache-dependency-path: airgap-vllm/go.sum
       - run: go vet ./...
       - run: go test ./...
 
@@ -139,6 +160,55 @@ jobs:
         include:
           - package: linux-x64
             os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    env:
+      PKG: claude-vllm-airgap-${{ needs.package.outputs.version }}-${{ matrix.package }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: airgap-packages
+      - name: Check the package hash
+        run: shasum -a 256 -c "$PKG.tar.gz.sha256"
+      - name: Install
+        run: |
+          tar -xzf "$PKG.tar.gz"
+          export HOME="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          "./$PKG/install.sh" | tee install.log
+          # The signature checks must have run, not been skipped.
+          grep -qE "claude matches the signed manifest|signed by Developer ID Application: Anthropic PBC" install.log
+      - name: Run the installed binaries
+        run: |
+          export HOME="$RUNNER_TEMP/home" DISABLE_AUTOUPDATER=1
+          bin="$HOME/.local/bin"
+          if [ "${{ matrix.package }}" = "macos-x64" ] && ! arch -x86_64 /usr/bin/true 2>/dev/null; then
+            echo "Rosetta 2 is not installed on this runner; skipping execution of the x64 binaries."
+            exit 0
+          fi
+          "$bin/claude" --version
+          "$bin/claude-vllm" config show
+      - name: Reject a tampered package
+        run: |
+          export HOME="$RUNNER_TEMP/home2"
+          mkdir -p "$HOME"
+          printf x >> "$PKG/claude"
+          if "./$PKG/install.sh" --no-modify-path; then echo "::error::tampered claude was accepted"; exit 1; fi
+      - name: Uninstall
+        run: |
+          export HOME="$RUNNER_TEMP/home"
+          "./$PKG/install.sh" --uninstall
+          [ ! -e "$HOME/.local/bin/claude" ] && [ ! -e "$HOME/.local/bin/claude-vllm" ]
+          ! grep -q "claude-vllm >>>" "$HOME"/.bashrc "$HOME"/.zshrc "$HOME"/.profile 2>/dev/null
+
+  # Same steps as smoke-unix, for the macOS packages. Not needed by release;
+  # see test-macos for why. Keep the steps in sync with smoke-unix.
+  smoke-macos:
+    name: Install (${{ matrix.package }}, non-blocking)
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           - package: macos-arm64
             os: macos-latest
           - package: macos-x64
@@ -258,6 +328,8 @@ jobs:
               echo '```'
               echo
               echo "Check the hash before carrying a package across, and again on the target. Install instructions are in the repository README and in \`README.md\` inside each package."
+              echo
+              echo "The Linux and Windows packages were install-tested on CI before publishing. The macOS install test does not block publishing, because GitHub's macOS runners are often unavailable; check its result on the [workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) before relying on the macOS packages."
               echo
               echo "Claude Code is © Anthropic PBC and is used under Anthropic's terms. These packages redistribute the unmodified signed binaries. This project is not affiliated with Anthropic."
             } > notes.md
