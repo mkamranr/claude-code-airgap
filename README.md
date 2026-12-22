@@ -210,7 +210,7 @@ On an internet-connected machine with `curl`, `gpg`, `shasum`, `zip`, `go` 1.26+
 ```bash
 cd airgap-vllm
 WEBVIEW2_CAB=/path/to/Microsoft.WebView2.FixedVersionRuntime.<ver>.x64.cab \
-./scripts/stage.sh 2.1.252
+./scripts/stage.sh 2.1.278
 ```
 
 This verifies the release, cross-compiles everything and writes both packages to

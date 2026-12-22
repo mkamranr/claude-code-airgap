@@ -30,7 +30,7 @@
 # install.ps1.
 set -euo pipefail
 
-VERSION="${1:-2.1.252}"
+VERSION="${1:-2.1.278}"
 if ! [[ "$VERSION" =~ ^[A-Za-z0-9._-]+$ ]]; then
   echo "FATAL: invalid version string: $VERSION" >&2
   exit 1

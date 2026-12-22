@@ -85,7 +85,7 @@ On an internet-connected machine (Linux, macOS, or Git Bash on Windows) with
 cd airgap-vllm
 WEBVIEW2_CAB=~/Downloads/Microsoft.WebView2.FixedVersionRuntime.<ver>.x64.cab \
 WEBVIEW2_CAB_SHA256=<optional: pin the cab you downloaded> \
-./scripts/stage.sh 2.1.252
+./scripts/stage.sh 2.1.278
 ```
 
 `stage.sh`:
