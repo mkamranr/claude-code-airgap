@@ -253,10 +253,12 @@ claude-vllm config show          # effective settings, api_key redacted
 | `max_tokens` | Default response cap |
 | `context_window` | Must match what vLLM was launched with |
 | `log` | `off` (default), `requests`, or `full` |
+| `reasoning` | `auto` (default: the model's chat template decides), `off`, or `on`. `off`/`on` send `chat_template_kwargs` (`enable_thinking` and `thinking`) with every request, which covers Qwen3, GLM, DeepSeek-V3.1 and Granite. Not gpt-oss, which uses `reasoning_effort` |
 
 Every key is also settable as an environment variable: `CLAUDE_VLLM_URL`,
 `CLAUDE_VLLM_MODEL`, `CLAUDE_VLLM_API_KEY`, `CLAUDE_VLLM_MODE`,
-`CLAUDE_VLLM_MAX_TOKENS`, `CLAUDE_VLLM_CONTEXT_WINDOW`, `CLAUDE_VLLM_LOG`. A
+`CLAUDE_VLLM_MAX_TOKENS`, `CLAUDE_VLLM_CONTEXT_WINDOW`, `CLAUDE_VLLM_LOG`,
+`CLAUDE_VLLM_REASONING`. A
 value that cannot be parsed (`CLAUDE_VLLM_CONTEXT_WINDOW=131o72`) is not fatal:
 the previous value is kept, and `doctor`, `config show` and startup all say so.
 
@@ -360,6 +362,7 @@ evaluates JavaScript in the page from `127.0.0.1:$CLAUDE_VLLM_DESKTOP_E2E_PORT`.
 | Symptom | Cause and fix |
 |---|---|
 | Model replies in prose instead of calling tools | vLLM is missing `--enable-auto-tool-choice` or uses the wrong `--tool-call-parser`. Run `claude-vllm doctor` |
+| Replies are slow, with a long pause before any text | Reasoning models think by default, and Claude Code's thinking setting doesn't reach vLLM. `claude-vllm config set reasoning=off`. If it has no effect with `mode=messages`, also set `mode=openai` |
 | `cannot reach vLLM at <url>` | Wrong URL or the server is down. `claude-vllm config set url=...` |
 | `model "X" is not served by this vLLM` | The error and `doctor` list what is served. `claude-vllm config set model=...` |
 | A sign-in prompt appears | `~/.claude.json` lacks `hasCompletedOnboarding`. Re-run `claude-vllm setup` |

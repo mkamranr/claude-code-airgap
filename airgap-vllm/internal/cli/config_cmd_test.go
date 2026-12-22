@@ -145,3 +145,20 @@ func TestConfigShowRedactsAPIKey(t *testing.T) {
 		t.Errorf("ConfigShow output missing model:\n%s", out)
 	}
 }
+
+func TestApplyAssignmentsReasoning(t *testing.T) {
+	c := config.Default()
+	if err := ApplyAssignments(&c, []string{"reasoning=off"}); err != nil {
+		t.Fatal(err)
+	}
+	if c.Reasoning != "off" {
+		t.Errorf("Reasoning = %q, want off", c.Reasoning)
+	}
+	c.VLLMURL, c.Model = "http://h:8000", "m"
+	if err := ApplyAssignments(&c, []string{"reasoning=maybe"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Validate(); err == nil {
+		t.Error("reasoning=maybe passed Validate")
+	}
+}

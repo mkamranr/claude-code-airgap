@@ -19,6 +19,9 @@ func TestDefaultIsValidExceptURL(t *testing.T) {
 	if c.MaxTokens <= 0 {
 		t.Errorf("MaxTokens = %d, want > 0", c.MaxTokens)
 	}
+	if c.Reasoning != "auto" {
+		t.Errorf("Reasoning = %q, want auto", c.Reasoning)
+	}
 	if err := c.Validate(); err == nil {
 		t.Fatal("Validate() on default = nil, want error about missing vllm_url")
 	}
@@ -30,13 +33,14 @@ func TestValidateRejectsBadValues(t *testing.T) {
 	base.Model = "m"
 
 	cases := map[string]func(*Config){
-		"bad mode":     func(c *Config) { c.Mode = "sideways" },
-		"bad log":      func(c *Config) { c.Log = "loud" },
-		"bad url":      func(c *Config) { c.VLLMURL = "notaurl" },
-		"ftp url":      func(c *Config) { c.VLLMURL = "ftp://x/y" },
-		"zero maxtok":  func(c *Config) { c.MaxTokens = 0 },
-		"empty model":  func(c *Config) { c.Model = "" },
-		"zero context": func(c *Config) { c.ContextWindow = 0 },
+		"bad mode":      func(c *Config) { c.Mode = "sideways" },
+		"bad log":       func(c *Config) { c.Log = "loud" },
+		"bad reasoning": func(c *Config) { c.Reasoning = "maybe" },
+		"bad url":       func(c *Config) { c.VLLMURL = "notaurl" },
+		"ftp url":       func(c *Config) { c.VLLMURL = "ftp://x/y" },
+		"zero maxtok":   func(c *Config) { c.MaxTokens = 0 },
+		"empty model":   func(c *Config) { c.Model = "" },
+		"zero context":  func(c *Config) { c.ContextWindow = 0 },
 	}
 	for name, mutate := range cases {
 		c := base
@@ -152,5 +156,33 @@ func TestLoadFromMissingFileReturnsDefaults(t *testing.T) {
 	}
 	if got != Default() {
 		t.Errorf("got %+v, want defaults", got)
+	}
+}
+
+func TestApplyEnvReasoning(t *testing.T) {
+	c := Default()
+	env := map[string]string{"CLAUDE_VLLM_REASONING": "off"}
+	ApplyEnv(&c, func(k string) (string, bool) { v, ok := env[k]; return v, ok })
+	if c.Reasoning != "off" {
+		t.Errorf("Reasoning = %q, want off", c.Reasoning)
+	}
+}
+
+// A config.json written before the reasoning key existed must keep loading
+// and validating, with the old behavior (auto).
+func TestLoadFromWithoutReasoningKeyIsAuto(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(p, []byte(`{"vllm_url":"http://h:8000","model":"m","mode":"auto","max_tokens":10,"context_window":10,"log":"off"}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c, err := LoadFrom(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Reasoning != "auto" {
+		t.Errorf("Reasoning = %q, want auto", c.Reasoning)
+	}
+	if err := c.Validate(); err != nil {
+		t.Errorf("old config rejected: %v", err)
 	}
 }

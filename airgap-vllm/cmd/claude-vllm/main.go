@@ -22,7 +22,7 @@ Usage:
   claude-vllm config show        Print the effective configuration
   claude-vllm config set k=v...  Change configuration
                                  keys: url model api_key mode max_tokens
-                                       context_window log
+                                       context_window log reasoning
   claude-vllm -- [claude args...]
                                  Bypass claude-vllm's own subcommands (e.g. to
                                  pass -h/--help/setup/doctor/serve/config

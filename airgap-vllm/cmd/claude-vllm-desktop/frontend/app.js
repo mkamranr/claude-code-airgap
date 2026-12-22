@@ -554,6 +554,7 @@
     $("key-note").textContent = cfg.has_api_key ? "A key is saved. Leave blank to keep it." : "";
     form.mode.value = cfg.mode || "auto";
     form.log.value = cfg.log || "off";
+    form.reasoning.value = cfg.reasoning || "auto";
     form.max_tokens.value = cfg.max_tokens || 8192;
     form.context_window.value = cfg.context_window || 131072;
     setModelOptions(cfg.model ? [cfg.model] : [], cfg.model);
@@ -607,6 +608,7 @@
       max_tokens: parseInt(form.max_tokens.value, 10) || 0,
       context_window: parseInt(form.context_window.value, 10) || 0,
       log: form.log.value,
+      reasoning: form.reasoning.value,
       problem: "",
       warnings: [],
     };

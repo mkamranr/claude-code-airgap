@@ -126,6 +126,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, req ma
 	// and Claude Code's context meter stays empty right up until the
 	// conversation dies of a hard context-length error.
 	oa["stream_options"] = map[string]any{"include_usage": true}
+	applyReasoning(oa, s.cfg.Reasoning)
 	body, _ := json.Marshal(oa)
 	s.lg.Body("bridge->vllm(stream)", body)
 
@@ -171,6 +172,7 @@ func (s *Server) streamTranslated(w http.ResponseWriter, r *http.Request, req ma
 // streamPassthrough forwards the upstream Anthropic stream, repairing tool_use
 // blocks that arrive without an id.
 func (s *Server) streamPassthrough(w http.ResponseWriter, r *http.Request, req map[string]any, out *sseWriter) {
+	applyReasoning(req, s.cfg.Reasoning)
 	body, _ := json.Marshal(req)
 	resp, err := s.upstream(r, http.MethodPost, s.base()+"/v1/messages", body)
 	if err != nil {

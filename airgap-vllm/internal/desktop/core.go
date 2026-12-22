@@ -49,6 +49,7 @@ type ConfigView struct {
 	MaxTokens     int    `json:"max_tokens"`
 	ContextWindow int    `json:"context_window"`
 	Log           string `json:"log"`
+	Reasoning     string `json:"reasoning"`
 	// Problem is why the effective config cannot start a session ("" if it can).
 	Problem  string   `json:"problem"`
 	Warnings []string `json:"warnings"`
@@ -72,6 +73,7 @@ func (c *Core) GetConfig() (ConfigView, error) {
 		MaxTokens:     stored.MaxTokens,
 		ContextWindow: stored.ContextWindow,
 		Log:           stored.Log,
+		Reasoning:     stored.Reasoning,
 	}
 	effective, warnings, err := config.Load()
 	if err != nil {
@@ -101,6 +103,10 @@ func (c *Core) SaveConfig(v ConfigView) error {
 	next.MaxTokens = v.MaxTokens
 	next.ContextWindow = v.ContextWindow
 	next.Log = v.Log
+	next.Reasoning = v.Reasoning
+	if next.Reasoning == "" {
+		next.Reasoning = "auto"
+	}
 	switch {
 	case v.ClearAPIKey:
 		next.APIKey = ""

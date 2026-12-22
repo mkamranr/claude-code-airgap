@@ -20,6 +20,9 @@ type Config struct {
 	MaxTokens     int    `json:"max_tokens"`
 	ContextWindow int    `json:"context_window"`
 	Log           string `json:"log"`
+	// Reasoning is auto (send nothing; the model's chat template decides), on
+	// or off. on/off reach vLLM as chat_template_kwargs on every request.
+	Reasoning string `json:"reasoning"`
 }
 
 func Default() Config {
@@ -28,6 +31,7 @@ func Default() Config {
 		MaxTokens:     8192,
 		ContextWindow: 131072,
 		Log:           "off",
+		Reasoning:     "auto",
 	}
 }
 
@@ -79,6 +83,11 @@ func LoadFrom(path string) (Config, error) {
 	if err := json.Unmarshal(b, &c); err != nil {
 		return Config{}, fmt.Errorf("parsing %s: %w", path, err)
 	}
+	// A config written before the reasoning key existed, or one with it
+	// blanked, keeps the old behavior rather than failing validation.
+	if c.Reasoning == "" {
+		c.Reasoning = "auto"
+	}
 	return c, nil
 }
 
@@ -118,14 +127,16 @@ func ApplyEnv(c *Config, lookup func(string) (string, bool)) []string {
 	str("CLAUDE_VLLM_API_KEY", &c.APIKey)
 	str("CLAUDE_VLLM_MODE", &c.Mode)
 	str("CLAUDE_VLLM_LOG", &c.Log)
+	str("CLAUDE_VLLM_REASONING", &c.Reasoning)
 	num("CLAUDE_VLLM_MAX_TOKENS", &c.MaxTokens)
 	num("CLAUDE_VLLM_CONTEXT_WINDOW", &c.ContextWindow)
 	return warnings
 }
 
 var (
-	validModes = map[string]bool{"auto": true, "messages": true, "openai": true}
-	validLogs  = map[string]bool{"off": true, "requests": true, "full": true}
+	validModes     = map[string]bool{"auto": true, "messages": true, "openai": true}
+	validLogs      = map[string]bool{"off": true, "requests": true, "full": true}
+	validReasoning = map[string]bool{"auto": true, "on": true, "off": true}
 )
 
 func (c Config) Validate() error {
@@ -144,6 +155,9 @@ func (c Config) Validate() error {
 	}
 	if !validLogs[c.Log] {
 		return fmt.Errorf("log %q must be off, requests or full", c.Log)
+	}
+	if !validReasoning[c.Reasoning] {
+		return fmt.Errorf("reasoning %q must be auto, on or off", c.Reasoning)
 	}
 	if c.MaxTokens <= 0 {
 		return fmt.Errorf("max_tokens must be positive, got %d", c.MaxTokens)

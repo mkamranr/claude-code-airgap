@@ -241,6 +241,7 @@ func (s *Server) unknownModelMessage(cleaned map[string]any) string {
 
 func (s *Server) blockingMessages(w http.ResponseWriter, r *http.Request, req map[string]any) {
 	if s.mode == "messages" {
+		applyReasoning(req, s.cfg.Reasoning)
 		body, _ := json.Marshal(req)
 		resp, err := s.upstream(r, http.MethodPost, s.base()+"/v1/messages", body)
 		if err != nil {
@@ -284,6 +285,7 @@ func (s *Server) blockingMessages(w http.ResponseWriter, r *http.Request, req ma
 		s.fail(w, http.StatusBadRequest, "invalid_request_error", err.Error())
 		return
 	}
+	applyReasoning(oa, s.cfg.Reasoning)
 	body, _ := json.Marshal(oa)
 	s.lg.Body("bridge->vllm", body)
 

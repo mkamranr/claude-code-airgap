@@ -16,7 +16,7 @@ import (
 
 var configKeys = []string{
 	"url", "model", "api_key", "mode", "max_tokens",
-	"context_window", "log",
+	"context_window", "log", "reasoning",
 }
 
 // ApplyAssignments applies key=value pairs so nobody has to hand-edit JSON.
@@ -40,6 +40,8 @@ func ApplyAssignments(c *config.Config, args []string) error {
 			c.Mode = v
 		case "log":
 			c.Log = v
+		case "reasoning":
+			c.Reasoning = v
 		case "max_tokens":
 			n, err := strconv.Atoi(v)
 			if err != nil {
