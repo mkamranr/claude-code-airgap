@@ -9,7 +9,7 @@ No internet, no sign-in, no cloud. Windows, Linux and macOS.
 [![Release](https://img.shields.io/github/v/release/mkamranr/claude-code-airgap?label=release&color=2ea44f)](https://github.com/mkamranr/claude-code-airgap/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/mkamranr/claude-code-airgap/total?color=blue)](https://github.com/mkamranr/claude-code-airgap/releases)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS-informational)](#downloads)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.252-d97757)](https://code.claude.com/docs/en/overview)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.278-d97757)](https://code.claude.com/docs/en/overview)
 [![Go](https://img.shields.io/github/go-mod/go-version/mkamranr/claude-code-airgap?filename=airgap-vllm%2Fgo.mod)](airgap-vllm/go.mod)
 
 [Downloads](#downloads) ·
@@ -46,19 +46,19 @@ Get the packages from the [latest release](https://github.com/mkamranr/claude-co
 
 | Package | Platform | Size | Contents |
 |---|---|---|---|
-| [`claude-vllm-airgap-2.1.252-windows-x64.zip`](https://github.com/mkamranr/claude-code-airgap/releases/latest/download/claude-vllm-airgap-2.1.252-windows-x64.zip) | Windows 10 / 11, x64 | ~420 MB | Claude Code, bridge, desktop app, WebView2 runtime, `install.ps1` |
-| [`claude-vllm-airgap-2.1.252-linux-x64.tar.gz`](https://github.com/mkamranr/claude-code-airgap/releases/latest/download/claude-vllm-airgap-2.1.252-linux-x64.tar.gz) | Linux x64, glibc | ~100 MB | Claude Code, bridge, signed release manifest, `install.sh` |
-| [`claude-vllm-airgap-2.1.252-macos-arm64.tar.gz`](https://github.com/mkamranr/claude-code-airgap/releases/latest/download/claude-vllm-airgap-2.1.252-macos-arm64.tar.gz) | macOS, Apple silicon | ~90 MB | Claude Code, bridge, signed release manifest, `install.sh` |
-| [`claude-vllm-airgap-2.1.252-macos-x64.tar.gz`](https://github.com/mkamranr/claude-code-airgap/releases/latest/download/claude-vllm-airgap-2.1.252-macos-x64.tar.gz) | macOS, Intel | ~90 MB | Claude Code, bridge, signed release manifest, `install.sh` |
+| [`claude-vllm-airgap-2.1.278-windows-x64.zip`](https://github.com/mkamranr/claude-code-airgap/releases/latest/download/claude-vllm-airgap-2.1.278-windows-x64.zip) | Windows 10 / 11, x64 | ~420 MB | Claude Code, bridge, desktop app, WebView2 runtime, `install.ps1` |
+| [`claude-vllm-airgap-2.1.278-linux-x64.tar.gz`](https://github.com/mkamranr/claude-code-airgap/releases/latest/download/claude-vllm-airgap-2.1.278-linux-x64.tar.gz) | Linux x64, glibc | ~100 MB | Claude Code, bridge, signed release manifest, `install.sh` |
+| [`claude-vllm-airgap-2.1.278-macos-arm64.tar.gz`](https://github.com/mkamranr/claude-code-airgap/releases/latest/download/claude-vllm-airgap-2.1.278-macos-arm64.tar.gz) | macOS, Apple silicon | ~90 MB | Claude Code, bridge, signed release manifest, `install.sh` |
+| [`claude-vllm-airgap-2.1.278-macos-x64.tar.gz`](https://github.com/mkamranr/claude-code-airgap/releases/latest/download/claude-vllm-airgap-2.1.278-macos-x64.tar.gz) | macOS, Intel | ~100 MB | Claude Code, bridge, signed release manifest, `install.sh` |
 
 <details>
 <summary><b>SHA256 checksums</b>: verify before you carry a package across</summary>
 
 ```
-e5674871f67445cf530c3442b14d7d9b4808858c89b96769b13d2033ec84f138  claude-vllm-airgap-2.1.252-windows-x64.zip
-1bc9c3ccf23ce6e47197c10e9cb5012a50b9ba53dde5a51aed5b8b4a4f9a13e3  claude-vllm-airgap-2.1.252-linux-x64.tar.gz
-78d172a81e4f1c1e30aa7686adf83d11cc65b00148706806489a85c9b38e2a0b  claude-vllm-airgap-2.1.252-macos-arm64.tar.gz
-0a2422b53be7e20efc8cb773a238054fd5edb767bd468695742c1594e9db0e91  claude-vllm-airgap-2.1.252-macos-x64.tar.gz
+150392b3d6cf18b4ae22ad23af523ea4015af2884c240f93b9f0806b174c35e4  claude-vllm-airgap-2.1.278-windows-x64.zip
+1cede1f770ea351820de2e0de5818e7369feb31e75308777a3168053d5cb8f89  claude-vllm-airgap-2.1.278-linux-x64.tar.gz
+423567d780a8c2d80db1914bb0b91eae23bb7e4db4378747ec76073a7f70be40  claude-vllm-airgap-2.1.278-macos-arm64.tar.gz
+b5ddfb46d3db06da06e75c0063ec073e4a1249eace76d1eb6f7e4c08bcb8f962  claude-vllm-airgap-2.1.278-macos-x64.tar.gz
 ```
 
 Each package also has a `.sha256` file beside it in the release. Carry the hash to
@@ -74,7 +74,7 @@ whatever media your environment permits. Then:
 ### Windows
 
 ```powershell
-Expand-Archive .\claude-vllm-airgap-2.1.252-windows-x64.zip -DestinationPath .\claude-vllm
+Expand-Archive .\claude-vllm-airgap-2.1.278-windows-x64.zip -DestinationPath .\claude-vllm
 cd .\claude-vllm
 .\install.ps1              # verifies checksums and signatures, installs, adds to PATH
 ```
@@ -93,8 +93,8 @@ first time and can run the same doctor checks.
 ### Linux
 
 ```bash
-tar -xzf claude-vllm-airgap-2.1.252-linux-x64.tar.gz
-cd claude-vllm-airgap-2.1.252-linux-x64
+tar -xzf claude-vllm-airgap-2.1.278-linux-x64.tar.gz
+cd claude-vllm-airgap-2.1.278-linux-x64
 ./install.sh               # verifies checksums and Anthropic's signature, installs, adds to PATH
 ```
 
@@ -111,8 +111,8 @@ claude-vllm
 Use `macos-arm64` on Apple silicon and `macos-x64` on Intel Macs. In Terminal:
 
 ```bash
-tar -xzf claude-vllm-airgap-2.1.252-macos-arm64.tar.gz
-cd claude-vllm-airgap-2.1.252-macos-arm64
+tar -xzf claude-vllm-airgap-2.1.278-macos-arm64.tar.gz
+cd claude-vllm-airgap-2.1.278-macos-arm64
 ./install.sh               # verifies checksums and Anthropic's Apple signature, installs, adds to PATH
 ```
 
